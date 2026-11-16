@@ -241,6 +241,25 @@
     });
   }
 
+  // Sends the same answers to the lead relay (worker/), which creates the lead in Rotor.
+  // The relay keeps Rotor's API key; the page never sees it. formType is "quote" or "contact".
+  function relaySender(formType) {
+    return function (data) {
+      var url = doc.documentElement.getAttribute("data-lead-relay");
+      if (!url) return null;
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ _form: formType }, data))
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          if (!res.ok || body.success !== true) throw new Error("Lead relay failed");
+          return body;
+        });
+      });
+    };
+  }
+
   function wireSubmit(form, buildPayload, extraSend) {
     var button = form.querySelector("[type=submit]");
     var errorEl = form.querySelector("[data-form-error]");
@@ -283,7 +302,10 @@
   }
 
   /* ---------- Simple AJAX forms (contact) ---------- */
-  doc.querySelectorAll("[data-ajax-form]").forEach(function (form) { wireSubmit(form); });
+  // The contact form also goes to Rotor as a lead (tagged "Contact form").
+  doc.querySelectorAll("[data-ajax-form]").forEach(function (form) {
+    wireSubmit(form, null, form.hasAttribute("data-relay") ? relaySender("contact") : null);
+  });
 
   /* ---------- Multi-step quote form ---------- */
   var quote = doc.querySelector("[data-quote-form]");
@@ -375,30 +397,13 @@
       });
     }
 
-    // Sends the same answers to the lead relay (worker/), which creates the lead in Rotor.
-    // The relay keeps Rotor's API key; the page never sees it.
-    function sendToRotor(data) {
-      var url = doc.documentElement.getAttribute("data-lead-relay");
-      if (!url) return null;
-      return fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.assign({ _form: "quote" }, data))
-      }).then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (body) {
-          if (!res.ok || body.success !== true) throw new Error("Lead relay failed");
-          return body;
-        });
-      });
-    }
-
     wireSubmit(quote, function () {
       syncState();
       var data = Object.assign({}, state);
       data._subject = "Quote request — " + (data["Plan interest"] || "Plan TBD") + " — " + (data.Town || "Flathead Valley");
       data._template = "table";
       return data;
-    }, sendToRotor);
+    }, relaySender("quote"));
 
     show(0, false);
   }

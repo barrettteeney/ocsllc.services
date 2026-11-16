@@ -88,6 +88,30 @@ test("an invalid submission gets a 400 and never reaches Rotor", async () => {
   assert.equal(calls.length, 0);
 });
 
+test("contact message becomes a lead with the message as the note", () => {
+  const lead = toLead({ _form: "contact", name: "Sam", email: "sam@example.com", message: "Do you do storefronts?" });
+  assert.deepEqual(lead, {
+    name: "Sam", email: "sam@example.com", source: "Website", tags: ["Website", "Contact form"],
+    note: "Contact form message: Do you do storefronts?\nName: Sam\nEmail: sam@example.com",
+  });
+});
+
+test("contact message needs a name, a valid email and a message, but no phone or address", () => {
+  const ok = { _form: "contact", name: "Sam", email: "sam@example.com", message: "Hi" };
+  assert.ok(toLead(ok));
+  for (const key of ["name", "email", "message"]) assert.equal(toLead({ ...ok, [key]: "" }), null, key);
+  assert.equal(toLead({ ...ok, email: "nope" }), null);
+  assert.equal(toLead({ ...ok, phone: "123" }), null);
+  assert.equal(toLead({ ...ok, phone: "406-555-0123" }).phone, "406-555-0123");
+});
+
+test("a contact message is sent to Rotor", async () => {
+  const calls = stubRotor(201);
+  const res = await worker.fetch(post({ _form: "contact", name: "Sam", email: "sam@example.com", message: "Hi" }), env);
+  assert.equal(res.status, 200);
+  assert.equal(JSON.parse(calls[0].init.body).tags[1], "Contact form");
+});
+
 test("rate limit: over the limit gets a 429 and never reaches Rotor", async () => {
   const calls = stubRotor(201);
   const seen = [];

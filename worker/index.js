@@ -1,6 +1,6 @@
 /* OCS LLC: lead relay.
- * Takes quote requests from ocsllc.services/quote/ and creates leads in Rotor, keeping
- * the Rotor API key out of the public site. API reference (Rotor-Version 2026-11-14):
+ * Takes quote requests (/quote/) and messages (/contact/) from ocsllc.services and creates
+ * leads in Rotor, keeping the Rotor API key out of the public site. API reference (Rotor-Version 2026-11-14):
  * https://helpcenter.getrotor.com/api-reference/leads/create-lead.md
  *
  * Secret:  ROTOR_API_KEY (npx wrangler secret put ROTOR_API_KEY)
@@ -14,8 +14,11 @@ const MAX_BODY_BYTES = 20000;
 const NOTES_LIMIT = 2000; // keeps the note readable; Rotor's own limit isn't documented
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// The answers the quote form can't be sent without.
-const REQUIRED = ["name", "phone", "email", "Service address", "Service", "Home size"];
+// The answers each form can't be sent without.
+const REQUIRED = {
+  quote: ["name", "phone", "email", "Service address", "Service", "Home size"],
+  contact: ["name", "email", "message"],
+};
 
 // Only these tags can be set from the site, so the public form can't invent new ones.
 const PLAN_TAGS = ["Quarterly", "Twice a year", "One-time"];
@@ -32,15 +35,30 @@ function notesFrom(lines) {
   return body.length > NOTES_LIMIT ? body.slice(0, NOTES_LIMIT - 1) + "…" : body;
 }
 
-/** Turns a quote request into a Rotor lead. Returns null if a required answer is missing or invalid. */
+/** Turns a quote request or contact message into a Rotor lead. Returns null if a required answer is missing or invalid. */
 export function toLead(data) {
-  if (REQUIRED.some((key) => !text(data[key], 255))) return null;
+  const form = data._form === "contact" ? "contact" : "quote";
+  if (REQUIRED[form].some((key) => !text(data[key], 255))) return null;
 
   const name = text(data.name, 255);
   const phone = text(data.phone, 50);
   const email = text(data.email, 255);
   if (!EMAIL_RE.test(email)) return null;
-  if (phone.replace(/\D/g, "").length < 10) return null;
+  if ((phone || form === "quote") && phone.replace(/\D/g, "").length < 10) return null;
+
+  if (form === "contact") {
+    // A message, not a quote: no service or address, and the message is the note.
+    const lead = { name, email, source: "Website", tags: ["Website", "Contact form"] };
+    if (/^test\b/i.test(name)) lead.tags.push("TEST");
+    if (phone) lead.phone = phone;
+    lead.note = notesFrom([
+      ["Contact form message", text(data.message, NOTES_LIMIT)],
+      ["Name", name],
+      ["Email", email],
+      ["Phone", phone],
+    ]);
+    return lead;
+  }
 
   const plan = text(data["Plan interest"], 100);
   const street = text(data["Service address"], 255);
