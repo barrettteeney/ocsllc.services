@@ -377,8 +377,7 @@
 
     var REVIEW_FIELDS = [
       ["Service", "Service"], ["Home size", "Home size"], ["Stories", "Stories"], ["Approx. pane count", "Panes"],
-      ["Screens", "Screens"], ["Condition", "Condition"], ["Condition notes", "Condition notes"],
-      ["Preferred timing", "Timing"], ["Plan interest", "Plan"],
+      ["Screens", "Screens"], ["Condition notes", "Condition notes"], ["Plan interest", "Plan"],
       ["name", "Name"], ["phone", "Phone"], ["email", "Email"], ["Service address", "Address"], ["Town", "Town"],
       ["Best way to reach", "Reach by"], ["Notes", "Notes"]
     ];

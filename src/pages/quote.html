@@ -85,33 +85,10 @@
             </div>
           </fieldset>
 
-          <fieldset class="field">
-            <legend class="field-label">Anything that applies? <span class="opt">(optional)</span></legend>
-            <div class="checks">
-              <label class="check"><input type="checkbox" name="Condition" value="Hard water spots"> Hard water spots</label>
-              <label class="check"><input type="checkbox" name="Condition" value="Dirty tracks / sills"> Dirty tracks or sills</label>
-              <label class="check"><input type="checkbox" name="Condition" value="Not cleaned in 2+ years"> Not cleaned in 2+ years</label>
-              <label class="check"><input type="checkbox" name="Condition" value="Paint / construction residue"> Paint or construction residue</label>
-              <label class="check"><input type="checkbox" name="Condition" value="Hard-to-reach windows"> Hard-to-reach windows</label>
-              <label class="check"><input type="checkbox" name="Condition" value="Skylights / glass doors"> Skylights or glass doors</label>
-            </div>
-          </fieldset>
-
           <div class="field">
             <label for="q-condition">Condition notes <span class="opt">(optional)</span></label>
-            <textarea class="input" id="q-condition" name="Condition notes" rows="3" placeholder="Sprinkler spots on the south side, a few tall windows over the stairs…"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="q-timing">Preferred timing</label>
-            <select class="input" id="q-timing" name="Preferred timing" required>
-              <option value="">Choose one</option>
-              <option>As soon as possible</option>
-              <option>Within 2 weeks</option>
-              <option>Within a month</option>
-              <option>Next season</option>
-              <option>Flexible</option>
-            </select>
+            <p class="hint" id="q-condition-hint">Hard water, new construction, hard-to-reach windows, etc.</p>
+            <textarea class="input" id="q-condition" name="Condition notes" rows="3" aria-describedby="q-condition-hint"></textarea>
           </div>
 
           <fieldset class="field">
