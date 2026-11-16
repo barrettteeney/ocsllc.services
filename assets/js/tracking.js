@@ -14,8 +14,8 @@
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + ADS_ID;
   document.head.appendChild(script);
 
-  // Rotor's form is on another site, so the page can't see it submit. Rotor's form settings send
-  // people to /thanks/ afterward, and that visit counts as the quote conversion, once per visit.
+  // The quote form sends people to /thanks/ once their request goes through, and that visit
+  // counts as the quote conversion, once per visit.
   if (window.location.pathname === "/thanks/") {
     try {
       if (!sessionStorage.getItem("ocs_conv_form")) {

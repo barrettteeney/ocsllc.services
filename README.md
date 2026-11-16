@@ -31,12 +31,28 @@ form, the search data and `llms.txt` (a plain summary for AI assistants) are all
 
 ## Sending leads to Rotor
 
-The quote page uses Rotor's own form in an iframe (`forms.getrotor.com/f/1ku4mx2d1eyg?embed=true`). Customer
-details land directly in Rotor as a new lead, with Source: Website. The fields are set in Rotor, not on the site.
-The contact page form goes by email to barrett@ocsllc.services through FormSubmit.
+The quote page uses our own 3-step form. On send, the answers go two ways at once:
 
-Google Ads counts a quote when someone reaches `/thanks/`. For that, set the Rotor form's Redirect URL to
-`https://ocsllc.services/thanks/` in Rotor.
+- **Rotor**, through the lead relay in `worker/` (a Cloudflare Worker). The relay holds the Rotor API key as a
+  secret and creates the lead with Rotor's `POST /leads` (API version 2026-11-14). The site never sees the key.
+- **Email** to barrett@ocsllc.services through FormSubmit, as a backup.
+
+If either one gets through, the customer goes to `/thanks/`, where the Google Ads conversion is counted. If
+both fail, the form shows an error with the phone number. Set the relay's address in `LEAD_RELAY_URL` in
+`build.py`. Left empty, quote requests go by email only.
+
+The relay checks the required answers (name, phone, email, address, service, home size), drops honeypot
+submissions, and allows 5 requests a minute per visitor. Each lead gets source "Website", the tags Website and
+the chosen plan (plus TEST when the name starts with "test"), and every answer in its notes.
+
+Relay setup, once: create a Rotor API key in Settings > Developers with only the `leads:create` scope and save
+it in `~/.ocs/rotor-website-form-key.txt` (outside this folder). Then in `worker/`:
+
+    npx wrangler login
+    npx wrangler deploy
+    tr -d '\r\n' < ~/.ocs/rotor-website-form-key.txt | npx wrangler secret put ROTOR_API_KEY
+
+Tests: `node --test worker/index.test.js`.
 
 ## Google reviews
 

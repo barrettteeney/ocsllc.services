@@ -246,6 +246,10 @@
     var errorEl = form.querySelector("[data-form-error]");
     var success = doc.getElementById(form.getAttribute("data-success"));
     var email = form.getAttribute("data-email") || "barrett@ocsllc.services";
+    var phone = form.getAttribute("data-phone");
+    // Forms with data-redirect go to that page on success. The quote form goes to /thanks/,
+    // where tracking.js counts the Google Ads conversion.
+    var redirect = form.getAttribute("data-redirect");
     var idle = button ? button.innerHTML : "";
 
     form.addEventListener("submit", function (e) {
@@ -265,26 +269,137 @@
       if (button) { button.disabled = true; button.textContent = "Sending…"; }
       deliver(form, buildPayload ? buildPayload(form) : collect(form), extraSend)
         .then(function () {
+          if (redirect) { window.location.assign(redirect); return true; }
           finish();
         })
         .catch(function () {
-          if (errorEl) {
-            errorEl.innerHTML = 'We couldn’t send that just now. Please try again, or email <a href="mailto:' + email + '">' + email + "</a>.";
-          }
+          if (!errorEl) return;
+          errorEl.innerHTML = phone
+            ? 'Sorry, we couldn’t send your request just now. Please call us at <a href="tel:+1' + phone.replace(/\D/g, "") + '">' + phone + "</a>, or try again in a minute."
+            : 'We couldn’t send that just now. Please try again, or email <a href="mailto:' + email + '">' + email + "</a>.";
         })
-        .then(function () { if (button) { button.disabled = false; button.innerHTML = idle; } });
+        .then(function (leaving) { if (button && !leaving) { button.disabled = false; button.innerHTML = idle; } });
     });
   }
 
   /* ---------- Simple AJAX forms (contact) ---------- */
   doc.querySelectorAll("[data-ajax-form]").forEach(function (form) { wireSubmit(form); });
 
-  /* ---------- Quote page: reminds people which plan they picked ---------- */
-  var planHint = doc.querySelector("[data-plan-hint]");
-  if (planHint) {
-    var PLANS = { "quarterly": "that you’d like the Quarterly plan", "twice-a-year": "that you’d like the Twice a Year plan", "one-time": "that you’d like a one-time cleaning" };
-    var picked = new URLSearchParams(window.location.search).get("plan");
-    if (PLANS[picked]) planHint.textContent = PLANS[picked];
-  }
+  /* ---------- Multi-step quote form ---------- */
+  var quote = doc.querySelector("[data-quote-form]");
+  if (quote) {
+    var steps = Array.prototype.slice.call(quote.querySelectorAll(".form-step"));
+    var bar = doc.querySelector("[data-progress-bar]");
+    var stepLabel = doc.querySelector("[data-progress-step]");
+    var stepName = doc.querySelector("[data-progress-name]");
+    var review = quote.querySelector("[data-review]");
+    var card = quote.closest(".form-card") || quote;
+    var current = 0;
+    var state = {};   // every answer, held here until the final submit
 
+    // Pre-select plan from ?plan=… (links on plan cards).
+    var plan = new URLSearchParams(window.location.search).get("plan");
+    if (plan) {
+      var match = quote.querySelector('input[name="Plan interest"][data-plan="' + plan + '"]');
+      if (match) match.checked = true;
+    }
+
+    quote.querySelectorAll("[data-step-nav]").forEach(function (el) { el.hidden = false; });
+
+    var syncState = function () {
+      state = collect(quote);
+      if (current === steps.length - 1) renderReview();
+    };
+    quote.addEventListener("input", syncState);
+    quote.addEventListener("change", syncState);
+
+    var show = function (index, focus) {
+      current = index;
+      steps.forEach(function (step, i) { step.classList.toggle("is-active", i === index); });
+      var total = steps.length;
+      if (bar) bar.style.width = ((index + 1) / total) * 100 + "%";
+      if (stepLabel) stepLabel.textContent = "Step " + (index + 1) + " of " + total;
+      if (stepName) stepName.textContent = steps[index].getAttribute("data-name") || "";
+      if (index === total - 1) renderReview();
+      if (focus) {
+        var top = card.getBoundingClientRect().top;
+        if (top < 0) card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        var legend = steps[index].querySelector("legend");
+        if (legend) { legend.setAttribute("tabindex", "-1"); legend.focus({ preventScroll: true }); }
+      }
+    };
+
+    var validStep = function (index) {
+      var fields = steps[index].querySelectorAll("input, select, textarea");
+      for (var i = 0; i < fields.length; i++) {
+        if (!fields[i].checkValidity()) { fields[i].reportValidity(); return false; }
+      }
+      return true;
+    };
+
+    quote.addEventListener("click", function (e) {
+      var next = e.target.closest("[data-next]");
+      var back = e.target.closest("[data-back]");
+      if (next) { e.preventDefault(); if (validStep(current)) show(Math.min(current + 1, steps.length - 1), true); }
+      if (back) { e.preventDefault(); show(Math.max(current - 1, 0), true); }
+    });
+
+    // Enter in a text field advances instead of submitting early.
+    quote.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || e.target.tagName === "TEXTAREA" || current === steps.length - 1) return;
+      if (e.target.matches("input, select")) {
+        e.preventDefault();
+        if (validStep(current)) show(current + 1, true);
+      }
+    });
+
+    var REVIEW_FIELDS = [
+      ["Service", "Service"], ["Home size", "Home size"], ["Stories", "Stories"], ["Approx. pane count", "Panes"],
+      ["Screens", "Screens"], ["Condition", "Condition"], ["Condition notes", "Condition notes"],
+      ["Preferred timing", "Timing"], ["Plan interest", "Plan"],
+      ["name", "Name"], ["phone", "Phone"], ["email", "Email"], ["Service address", "Address"], ["Town", "Town"],
+      ["Best way to reach", "Reach by"], ["Notes", "Notes"]
+    ];
+
+    function renderReview() {
+      if (!review) return;
+      var data = collect(quote);
+      state = data;
+      var dl = review.querySelector("dl");
+      dl.innerHTML = "";
+      REVIEW_FIELDS.forEach(function (pair) {
+        if (!data[pair[0]]) return;
+        var dt = doc.createElement("dt"); dt.textContent = pair[1];
+        var dd = doc.createElement("dd"); dd.textContent = data[pair[0]];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+    }
+
+    // Sends the same answers to the lead relay (worker/), which creates the lead in Rotor.
+    // The relay keeps Rotor's API key; the page never sees it.
+    function sendToRotor(data) {
+      var url = doc.documentElement.getAttribute("data-lead-relay");
+      if (!url) return null;
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ _form: "quote" }, data))
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          if (!res.ok || body.success !== true) throw new Error("Lead relay failed");
+          return body;
+        });
+      });
+    }
+
+    wireSubmit(quote, function () {
+      syncState();
+      var data = Object.assign({}, state);
+      data._subject = "Quote request — " + (data["Plan interest"] || "Plan TBD") + " — " + (data.Town || "Flathead Valley");
+      data._template = "table";
+      return data;
+    }, sendToRotor);
+
+    show(0, false);
+  }
 })();

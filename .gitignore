@@ -5,8 +5,16 @@ archive/
 .claude/
 .DS_Store
 __pycache__/
-# Unused API relay, kept locally in case Rotor grants API access
-worker/
 LAUNCH.md
 # One-file preview for sharing, not for publishing
 ocs-website-home.html
+ocs-quote-page.html
+ocs-quote-page-email-form.html
+# Lead relay (worker/) local files; the API key lives only in Cloudflare
+# and in ~/.ocs on Barrett's Mac, never in this folder
+.ocs/
+.env
+.env.*
+node_modules/
+.wrangler/
+.dev.vars

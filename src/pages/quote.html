@@ -2,24 +2,217 @@
   <div class="container">
     <p class="eyebrow">Same-day pricing</p>
     <h1 id="page-title">Get a same-day price.</h1>
-    <p class="lede">It only takes a minute. Tell us about your home and we’ll get you a price the same day. Nothing is booked until you say yes.</p>
+    <p class="lede">About two minutes. Tell us about your home and we’ll get you a price the same day. Nothing is booked until you say yes.</p>
   </div>
 </section>
 
 <section class="section section--tight-top">
   <div class="container quote-layout">
-    <!-- Rotor's own form: customer details land directly in Rotor as a new lead. -->
-    <div class="form-card quote-frame">
-      <p class="quote-hint">In the notes, tell us about your home: size or pane count, stories, inside or out, and <span data-plan-hint>which plan you’d like</span>.</p>
-      <iframe title="OCS LLC quote request form" src="https://forms.getrotor.com/f/1ku4mx2d1eyg?embed=true" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <p class="quote-hint quote-hint--after">Form not loading? <a href="https://forms.getrotor.com/f/1ku4mx2d1eyg">Open it in a new page</a>, or call <a href="tel:+14066072151">406-607-2151</a>.</p>
+    <div class="form-card" id="quote-card">
+      <div class="progress" aria-hidden="true">
+        <div class="progress-meta"><span data-progress-step>Step 1 of 3</span><span data-progress-name>Your home</span></div>
+        <div class="progress-bar"><span data-progress-bar></span></div>
+      </div>
+
+      <form data-quote-form data-success="quote-success" data-redirect="/thanks/" data-phone="406-607-2151" data-email="barrett@ocsllc.services"
+            data-endpoint="https://formsubmit.co/ajax/barrett@ocsllc.services"
+            action="https://formsubmit.co/barrett@ocsllc.services" method="post">
+        <input type="hidden" name="_subject" value="Quote request (ocsllc.services)">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="https://ocsllc.services/thanks/">
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+
+        <!-- Step 1 -->
+        <fieldset class="form-step is-active" data-name="Your home">
+          <legend>Your home</legend>
+          <p class="step-intro">A rough idea is plenty. We’ll confirm the details.</p>
+
+          <fieldset class="field">
+            <legend class="field-label">What should we clean?</legend>
+            <div class="choices choices--2">
+              <label class="choice"><input type="radio" name="Service" value="Exterior only" required>
+                <span class="choice-box"><strong>Exterior only</strong><span>Outside glass</span></span></label>
+              <label class="choice"><input type="radio" name="Service" value="Interior + exterior" required>
+                <span class="choice-box"><strong>Interior + exterior</strong><span>Inside and out</span></span></label>
+            </div>
+          </fieldset>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="q-size">Home size</label>
+              <select class="input" id="q-size" name="Home size" required>
+                <option value="">Choose one</option>
+                <option>Under 1,500 sq ft</option>
+                <option>1,500–2,500 sq ft</option>
+                <option>2,500–3,500 sq ft</option>
+                <option>3,500–5,000 sq ft</option>
+                <option>Over 5,000 sq ft</option>
+                <option>Not sure</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="q-stories">Stories</label>
+              <select class="input" id="q-stories" name="Stories">
+                <option value="">Choose one</option>
+                <option>1 story</option>
+                <option>2 stories</option>
+                <option>3+ stories</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="q-panes">Approximate pane count <span class="opt">(optional)</span></label>
+            <p class="hint" id="q-panes-hint">Count each separate piece of glass if you can. A guess is fine.</p>
+            <input class="input" id="q-panes" name="Approx. pane count" type="number" min="1" max="500" inputmode="numeric" aria-describedby="q-panes-hint" placeholder="e.g. 30">
+          </div>
+
+          <div class="form-nav" data-step-nav hidden>
+            <button class="btn btn-primary" type="button" data-next>Continue <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </fieldset>
+
+        <!-- Step 2 -->
+        <fieldset class="form-step" data-name="Details">
+          <legend>Details</legend>
+          <p class="step-intro">This helps us price it right the first time.</p>
+
+          <fieldset class="field">
+            <legend class="field-label">Include screens?</legend>
+            <div class="choices choices--3">
+              <label class="choice"><input type="radio" name="Screens" value="Yes" required><span class="choice-box"><strong>Yes</strong></span></label>
+              <label class="choice"><input type="radio" name="Screens" value="No" required><span class="choice-box"><strong>No</strong></span></label>
+              <label class="choice"><input type="radio" name="Screens" value="Not sure" required><span class="choice-box"><strong>Not sure</strong></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend class="field-label">Anything that applies? <span class="opt">(optional)</span></legend>
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="Condition" value="Hard water spots"> Hard water spots</label>
+              <label class="check"><input type="checkbox" name="Condition" value="Dirty tracks / sills"> Dirty tracks or sills</label>
+              <label class="check"><input type="checkbox" name="Condition" value="Not cleaned in 2+ years"> Not cleaned in 2+ years</label>
+              <label class="check"><input type="checkbox" name="Condition" value="Paint / construction residue"> Paint or construction residue</label>
+              <label class="check"><input type="checkbox" name="Condition" value="Hard-to-reach windows"> Hard-to-reach windows</label>
+              <label class="check"><input type="checkbox" name="Condition" value="Skylights / glass doors"> Skylights or glass doors</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="q-condition">Condition notes <span class="opt">(optional)</span></label>
+            <textarea class="input" id="q-condition" name="Condition notes" rows="3" placeholder="Sprinkler spots on the south side, a few tall windows over the stairs…"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="q-timing">Preferred timing</label>
+            <select class="input" id="q-timing" name="Preferred timing" required>
+              <option value="">Choose one</option>
+              <option>As soon as possible</option>
+              <option>Within 2 weeks</option>
+              <option>Within a month</option>
+              <option>Next season</option>
+              <option>Flexible</option>
+            </select>
+          </div>
+
+          <fieldset class="field">
+            <legend class="field-label">Which plan interests you?</legend>
+            <div class="choices choices--plans">
+              <label class="choice"><input type="radio" name="Plan interest" value="Quarterly" data-plan="quarterly" checked>
+                <span class="choice-box"><strong>Quarterly <span class="tag">Most popular</span></strong><span>$100 off per visit</span></span></label>
+              <label class="choice"><input type="radio" name="Plan interest" value="Twice a year" data-plan="twice-a-year">
+                <span class="choice-box"><strong>Twice a year</strong><span>$50 off per visit</span></span></label>
+              <label class="choice"><input type="radio" name="Plan interest" value="One-time" data-plan="one-time">
+                <span class="choice-box"><strong>One-time</strong><span>Full price</span></span></label>
+              <label class="choice"><input type="radio" name="Plan interest" value="Not sure" data-plan="not-sure">
+                <span class="choice-box"><strong>Not sure</strong><span>Help me decide</span></span></label>
+            </div>
+          </fieldset>
+
+          <div class="form-nav" data-step-nav hidden>
+            <button class="btn btn-ghost" type="button" data-back>Back</button>
+            <button class="btn btn-primary" type="button" data-next>Continue <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+        </fieldset>
+
+        <!-- Step 3 -->
+        <fieldset class="form-step" data-name="Contact">
+          <legend>Your contact info</legend>
+          <p class="step-intro">Last step. We use this to confirm your quote. No spam, ever.</p>
+
+          <div class="field">
+            <label for="q-name">Name</label>
+            <input class="input" id="q-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="q-phone">Phone</label>
+              <input class="input" id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+            </div>
+            <div class="field">
+              <label for="q-email">Email</label>
+              <input class="input" id="q-email" name="email" type="email" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="q-address">Service address</label>
+            <input class="input" id="q-address" name="Service address" type="text" autocomplete="street-address" required>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="q-town">Town</label>
+              <select class="input" id="q-town" name="Town" required>
+                <option value="">Choose one</option>
+[[town_options]]
+                <option>Other / not listed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="q-contact">Best way to reach you</label>
+              <select class="input" id="q-contact" name="Best way to reach">
+                <option>Text</option>
+                <option>Phone call</option>
+                <option>Email</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="q-notes">Notes <span class="opt">(optional)</span></label>
+            <textarea class="input" id="q-notes" name="Notes" rows="4" placeholder="Gate code, dogs, best days, anything else."></textarea>
+          </div>
+
+          <div class="review" data-review>
+            <h3>Your request</h3>
+            <dl></dl>
+          </div>
+
+          <p class="form-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg>
+            <span><strong>This is a quote request, not a booking.</strong> We’ll confirm your final price and visit time before anything is scheduled.</span>
+          </p>
+
+          <p class="sms-note">By sending this request, you agree that OCS LLC may text you about your quote, scheduling and service. Message frequency varies, and message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase. See our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms</a>.</p>
+
+          <div class="form-nav">
+            <button class="btn btn-ghost" type="button" data-back data-step-nav hidden>Back</button>
+            <button class="btn btn-primary btn-lg" type="submit">Send quote request <span class="arrow" aria-hidden="true">→</span></button>
+          </div>
+          <p class="form-error" data-form-error role="alert"></p>
+        </fieldset>
+      </form>
+
+      <div class="form-success" id="quote-success" tabindex="-1" hidden>
+        <div class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>Request received.</h2>
+        <p>Thanks. We’ll review your details and reach out to confirm your price and visit time. Nothing is booked until you approve it.</p>
+        <a class="btn btn-ghost" href="/">Back to home</a>
+      </div>
     </div>
 
     <aside class="quote-aside" aria-label="About your quote">
       <div class="aside-card">
         <h2>What happens next</h2>
         <ol class="next-steps">
-          <li><div><strong>You send this request</strong><span>It only takes a minute.</span></div></li>
+          <li><div><strong>You send this request</strong><span>Takes about two minutes.</span></div></li>
           <li><div><strong>We review it</strong><span>A pane count or quick walk-around if needed.</span></div></li>
           <li><div><strong>You get a confirmed price</strong><span>Plus a proposed first visit. You approve before anything is booked.</span></div></li>
         </ol>

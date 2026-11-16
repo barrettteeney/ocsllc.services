@@ -296,8 +296,12 @@ def photo(match):
     return (f'<div class="ph ph--filled ocs-vintage"><img src="/assets/img/work/{filename}" alt="{alt}"{style} loading="lazy" decoding="async"></div>')
 
 
+# Address of the lead relay (worker/), which creates quote requests as leads in Rotor.
+# Empty means quote requests go by email only.
+LEAD_RELAY_URL = "https://ocs-leads.ocsllc.workers.dev"
+
 HEAD = """<!doctype html>
-<html lang="en">
+<html lang="en" data-lead-relay="{lead_relay}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -424,6 +428,7 @@ def build():
             f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>\n'
             for s in page.get("schema", []))
         head = HEAD.format(
+            lead_relay=LEAD_RELAY_URL,
             title=page["title"], description=page["description"], domain=DOMAIN,
             canonical=DOMAIN + page["path"],
             robots='<meta name="robots" content="noindex">\n' if page.get("noindex") else "",
